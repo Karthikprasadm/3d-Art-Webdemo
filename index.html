@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marrowtide | Spirits rested on the seabed</title>
+  <meta name="description" content="Three spirits, sunk to three depths and hauled up when the sea is done with them." />
+  <meta name="theme-color" content="#a9dcd0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ff5a3c' d='M13 2h6v8l6 14-4 6H11l-4-6 6-14z'/></svg>" />
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="water" aria-hidden="true"></canvas>
+
+  <dialog id="gate" aria-labelledby="gate-title">
+    <h2 id="gate-title">Old enough<br />to go under?</h2>
+    <p id="gate-text">There is alcohol down there. You need to be of legal drinking age where you live.</p>
+    <div class="gate-actions">
+      <button class="btn" id="gate-yes" type="button">Yes, I’m of age</button>
+      <button class="btn btn-quiet" id="gate-no" type="button">Not yet</button>
+    </div>
+  </dialog>
+
+  <header class="bar">
+    <a class="mark" href="#top">Marrowtide</a>
+    <nav aria-label="Main">
+      <a href="#three">Bottles</a>
+      <a href="#method">Method</a>
+      <a href="#serve">Serves</a>
+    </nav>
+    <button id="sound" type="button" aria-pressed="false">Sound off</button>
+  </header>
+
+  <div class="line" aria-hidden="true"><i></i><b><span id="depth">0 fathoms</span></b></div>
+
+  <main id="top">
+    <section class="hero" data-theme="light">
+      <h1 data-fit>Marrowtide</h1>
+      <div class="slot" data-bottle="0" data-chain="1"></div>
+      <div class="hero-copy">
+        <p class="lead">Spirits sunk to the seabed, and left alone until they are ready.</p>
+        <a class="btn" href="#three">See the bottles</a>
+      </div>
+    </section>
+
+    <section class="idea" data-theme="light">
+      <div class="slot" data-bottle="0" data-chain="1"></div>
+      <div class="idea-copy">
+        <h2 class="w-wide"><span>The sea does</span><span>the slow part</span></h2>
+        <p>A cellar sits still. The seabed never does. It rocks each bottle day and night, holds it cold and dark, and leans on the glass from every side.</p>
+        <p>We distil on land, seal the bottles in wax, tie them to a line and let go. The deeper the bottle rests, the darker the drink we put in it.</p>
+      </div>
+    </section>
+
+    <section class="bottle" id="three" data-theme="dark">
+      <div class="slot" data-bottle="0" data-chain="1"></div>
+      <div class="copy">
+        <h2 class="w-a"><span>Three</span><span>Fathom</span></h2>
+        <p class="what">Shoreline gin</p>
+        <p>Where sunlight still reaches the sand. Bright, green and saline, with kelp, samphire and lemon leaf.</p>
+        <dl><div><dt>Rested</dt><dd>3 months</dd></div><div><dt>Strength</dt><dd>44%</dd></div><div><dt>Bottle</dt><dd>70 cl</dd></div></dl>
+        <a class="btn" href="mailto:hello@marrowtide.example?subject=Three%20Fathom">Ask for a bottle</a>
+      </div>
+    </section>
+
+    <section class="bottle flip" id="nine" data-theme="dark">
+      <div class="slot" data-bottle="1"></div>
+      <div class="copy">
+        <h2 class="w-b"><span>Nine</span><span>Fathom</span></h2>
+        <p class="what">Bitter red aperitif</p>
+        <p>Red is the first colour the sea takes away. We put it back, with blood orange, sea buckthorn and gentian.</p>
+        <dl><div><dt>Rested</dt><dd>6 months</dd></div><div><dt>Strength</dt><dd>21%</dd></div><div><dt>Bottle</dt><dd>70 cl</dd></div></dl>
+        <a class="btn" href="mailto:hello@marrowtide.example?subject=Nine%20Fathom">Ask for a bottle</a>
+      </div>
+    </section>
+
+    <section class="bottle" id="thirty" data-theme="dark">
+      <div class="slot" data-bottle="2"></div>
+      <div class="copy">
+        <h2 class="w-c"><span>Thirty</span><span>Fathom</span></h2>
+        <p class="what">Black molasses rum</p>
+        <p>No light, no hurry. Burnt sugar, fig and smoke, under a crust of barnacles that we leave on the glass.</p>
+        <dl><div><dt>Rested</dt><dd>24 months</dd></div><div><dt>Strength</dt><dd>47%</dd></div><div><dt>Bottle</dt><dd>70 cl</dd></div></dl>
+        <a class="btn" href="mailto:hello@marrowtide.example?subject=Thirty%20Fathom">Ask for a bottle</a>
+      </div>
+    </section>
+
+    <section class="method" id="method" data-theme="dark">
+      <h2 class="w-c"><span>Sink it. Leave it. Haul it.</span></h2>
+      <div class="shoal" id="shoal"></div>
+      <div class="jelly" data-tint="#7fe3dc"></div>
+      <ol>
+        <li><h3>Sink</h3><p>Each bottle is dipped in wax, roped at the neck and lowered by hand on a slack tide.</p></li>
+        <li><h3>Leave</h3><p>The line is marked with a float. Then we go home. Nobody opens, turns or tastes a thing.</p></li>
+        <li><h3>Haul</h3><p>Up it comes, rinsed once in fresh water. Whatever grew on the glass is yours to keep.</p></li>
+      </ol>
+    </section>
+
+    <section class="serve" id="serve" data-theme="dark">
+      <div class="serve-copy">
+        <h2 class="w-c"><span>How deep tonight?</span></h2>
+        <div class="picks" role="group" aria-label="Choose a serve">
+          <button type="button" data-serve="0" aria-pressed="true">Paddling</button>
+          <button type="button" data-serve="1" aria-pressed="false">Swimming</button>
+          <button type="button" data-serve="2" aria-pressed="false">Sinking</button>
+        </div>
+        <div aria-live="polite">
+          <h3 id="serve-name">Low Water</h3>
+          <ul id="serve-list"><li>50 ml Three Fathom</li><li>20 ml lemon juice</li><li>100 ml cold soda</li></ul>
+          <p id="serve-how">Build over ice in a tall glass. Finish with a strip of cucumber.</p>
+        </div>
+      </div>
+      <div class="glass" aria-hidden="true"><div class="glass-in" id="pour"></div></div>
+    </section>
+
+    <section class="floor" data-theme="dark">
+      <h2 class="w-d"><span>Come up slowly</span></h2>
+      <div class="jelly" data-tint="#ff8a6e"></div>
+      <div class="jelly" data-tint="#7fe3dc"></div>
+      <div class="trio">
+        <div class="slot" data-bottle="1"></div>
+        <div class="slot" data-bottle="0"></div>
+        <div class="slot" data-bottle="2"></div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <footer>
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C130 20 260 18 420 56s250 46 400 14 240-62 380-34 170 44 240 26v60H0z" /></svg>
+    <div class="foot">
+      <p class="foot-big">The next line comes up in spring. Write to us and we’ll keep you a bottle.</p>
+      <a class="btn btn-ink" href="mailto:hello@marrowtide.example?subject=Keep%20me%20a%20bottle">hello@marrowtide.example</a>
+      <p class="foot-small">Drink slowly and never before a swim. Not for anyone under the legal drinking age.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
