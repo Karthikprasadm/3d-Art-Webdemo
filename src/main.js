@@ -33,6 +33,7 @@ const h1 = $('h1')
 function fit() {
   const pad = parseFloat(getComputedStyle(root).getPropertyValue('--pad')) || h1.offsetLeft
   h1.style.fontSize = '100px'
+  if (!h1.offsetWidth) return
   h1.style.fontSize = `${(100 * (root.clientWidth - 2 * Math.max(pad, h1.offsetLeft))) / h1.offsetWidth}px`
 }
 addEventListener('resize', fit)
@@ -123,38 +124,45 @@ new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { if (!poured) pou
 /* Underwater sound, synthesised so there is no file to load */
 let audio
 $('#sound').addEventListener('click', async (e) => {
-  if (!audio) {
-    const ctx = new AudioContext()
-    const out = ctx.createGain()
-    out.gain.value = 0
-    out.connect(ctx.destination)
-    const buf = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate)
-    const d = buf.getChannelData(0)
-    for (let i = 0, last = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3 }
-    const noise = Object.assign(ctx.createBufferSource(), { buffer: buf, loop: true })
-    const low = Object.assign(ctx.createBiquadFilter(), { type: 'lowpass' })
-    low.frequency.value = 340
-    const swell = ctx.createOscillator(), amt = ctx.createGain()
-    swell.frequency.value = 0.08
-    amt.gain.value = 170
-    swell.connect(amt).connect(low.frequency)
-    noise.connect(low).connect(out)
-    for (const f of [55, 82.6]) {
-      const o = ctx.createOscillator(), g = ctx.createGain()
-      o.frequency.value = f
-      g.gain.value = 0.09
-      o.connect(g).connect(out)
-      o.start()
+  try {
+    if (!audio) {
+      const ctx = new AudioContext()
+      const out = ctx.createGain()
+      out.gain.value = 0
+      out.connect(ctx.destination)
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate)
+      const d = buf.getChannelData(0)
+      for (let i = 0, last = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3 }
+      const noise = Object.assign(ctx.createBufferSource(), { buffer: buf, loop: true })
+      const low = Object.assign(ctx.createBiquadFilter(), { type: 'lowpass' })
+      low.frequency.value = 340
+      const swell = ctx.createOscillator(), amt = ctx.createGain()
+      swell.frequency.value = 0.08
+      amt.gain.value = 170
+      swell.connect(amt).connect(low.frequency)
+      noise.connect(low).connect(out)
+      for (const f of [55, 82.6]) {
+        const o = ctx.createOscillator(), g = ctx.createGain()
+        o.frequency.value = f
+        g.gain.value = 0.09
+        o.connect(g).connect(out)
+        o.start()
+      }
+      noise.start()
+      swell.start()
+      audio = { ctx, out, on: false }
     }
-    noise.start()
-    swell.start()
-    audio = { ctx, out, on: false }
+    await audio.ctx.resume()
+    audio.on = !audio.on
+    audio.out.gain.setTargetAtTime(audio.on ? 0.5 : 0, audio.ctx.currentTime, 0.4)
+    e.target.setAttribute('aria-pressed', String(audio.on))
+    e.target.textContent = audio.on ? 'Sound on' : 'Sound off'
+  } catch (err) {
+    console.warn('Audio unavailable', err)
+    e.target.disabled = true
+    e.target.setAttribute('aria-pressed', 'false')
+    e.target.textContent = 'Sound unavailable'
   }
-  await audio.ctx.resume()
-  audio.on = !audio.on
-  audio.out.gain.setTargetAtTime(audio.on ? 0.5 : 0, audio.ctx.currentTime, 0.4)
-  e.target.setAttribute('aria-pressed', String(audio.on))
-  e.target.textContent = audio.on ? 'Sound on' : 'Sound off'
 })
 
 /* Label textures and measurements both need the fonts first */
@@ -173,7 +181,7 @@ if (!still) {
 
 let draw = null
 try {
-  draw = createScene({ water: $('#water'), stage: $('#stage') })
+  draw = createScene({ water: $('#water'), stage: $('#stage'), still })
 } catch (err) {
   // No WebGL: the page still reads, on flat water.
   console.warn('3D scene unavailable', err)

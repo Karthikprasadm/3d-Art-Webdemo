@@ -3,7 +3,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { makeBottles } from './bottles.js'
 import { makeBubbles, makeJelly, makeKelp, makeShoal, shared } from './effects.js'
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp = THREE.MathUtils.clamp
 const VIEW = 10 // world units from top to bottom of the window
 
@@ -91,7 +90,7 @@ function makeSpecks(count) {
 }
 
 /* Everything in front of the water: bottles, fish, jellyfish, kelp. */
-export function createScene({ water: waterCanvas, stage }) {
+export function createScene({ water: waterCanvas, stage, still = false }) {
   const small = innerWidth < 800
   const water = makeWater(waterCanvas)
   const renderer = new THREE.WebGLRenderer({ canvas: stage, alpha: true, antialias: true, powerPreference: 'high-performance' })
@@ -99,7 +98,10 @@ export function createScene({ water: waterCanvas, stage }) {
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
+  const env = new RoomEnvironment()
+  scene.environment = pmrem.fromScene(env, 0.03).texture
+  env.dispose()
+  pmrem.dispose()
   scene.environmentIntensity = 0.55
   const camera = new THREE.PerspectiveCamera(18, 1, 1, 80)
   const camZ = VIEW / 2 / Math.tan(THREE.MathUtils.degToRad(9))
@@ -115,7 +117,7 @@ export function createScene({ water: waterCanvas, stage }) {
     const trail = makeBubbles(small ? 16 : 30)
     holder.add(body)
     scene.add(holder, trail)
-    return { holder, body, trail, slosh: body.userData.slosh, sv: new THREE.Vector2(), lastX: 0, lastR: 0, spin: 0, vel: 0, phase: i * 2.1, slots: [] }
+    return { holder, body, trail, slosh: body.userData.slosh, sv: new THREE.Vector2(), lastX: 0, lastR: 0, wasVisible: false, spin: 0, vel: 0, phase: i * 2.1, slots: [] }
   })
   const specks = makeSpecks(small ? 110 : 240)
   const shoal = makeShoal(small ? 44 : 90)
@@ -160,7 +162,7 @@ export function createScene({ water: waterCanvas, stage }) {
     const mid = s + vh / 2
     const chain = vw > 800 ? b.slots.filter((k) => k.chain) : [] // on phones it would drift over the text
     const last = chain.at(-1)
-    if (last && mid <= last.y) {
+    if (chain.length > 1 && mid <= last.y) {
       let j = 0
       while (j < chain.length - 2 && mid > chain[j + 1].y) j++
       const a = chain[j], c = chain[j + 1]
@@ -234,7 +236,7 @@ export function createScene({ water: waterCanvas, stage }) {
       b.vel *= Math.exp(-3.2 * dt)
       b.spin = damp(b.spin + b.vel * dt, Math.round(b.spin / (Math.PI * 2)) * Math.PI * 2, Math.abs(b.vel) > 0.6 ? 0 : 1.4, dt)
       b.holder.visible = b.trail.visible = visible
-      if (!visible) continue
+      if (!visible) { b.wasVisible = false; continue }
       const scale = Math.min(p.h / 2, p.w / 1.05) * unit
       const x = toX(p.x), y = toY(p.y) + Math.sin(t * 0.9 + b.phase) * 0.07
       const roll = p.roll + Math.sin(t * 0.6 + b.phase) * 0.045 - lean * 0.45
@@ -244,6 +246,7 @@ export function createScene({ water: waterCanvas, stage }) {
       b.body.rotation.y = b.spin + p.turn + Math.sin(t * 0.35 + b.phase) * 0.22 + look.x * 0.7
 
       // The liquid is a damped spring pushed by the bottle's own movement.
+      if (!b.wasVisible) { b.lastX = x; b.lastR = roll; b.wasVisible = true }
       const push = clamp((x - b.lastX) / dt * 0.03 + (roll - b.lastR) / dt * 0.12, -0.6, 0.6)
       b.lastX = x; b.lastR = roll
       b.sv.x += ((push - b.slosh.x) * 70 - b.sv.x * 3.2) * dt

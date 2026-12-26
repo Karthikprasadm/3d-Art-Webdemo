@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 // Shared by every material, so one write per frame updates them all.
 export const shared = { uTime: { value: 0 }, uSun: { value: 1 } }
 
-const rand = (i, n) => { const s = Math.sin(i * 127.1 + n * 311.7) * 43758.5; return s - Math.floor(s) }
+export const rand = (i, n) => { const s = Math.sin(i * 127.1 + n * 311.7) * 43758.5; return s - Math.floor(s) }
 
 /* Ripples of sunlight sliding over a surface, fading out with depth. */
 export function addCaustics(mat, strength = 1) {

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { addCaustics, liquidMaterial } from './effects.js'
+import { addCaustics, liquidMaterial, rand } from './effects.js'
 
 // Silhouettes are [radius, height] pairs. Every bottle is 2 units tall and centred on 0.
 const SPECS = [
@@ -128,13 +128,12 @@ function makeBottle(spec) {
     const up = new THREE.Vector3(0, 1, 0)
     for (let i = 0; i < spec.barnacles; i++) {
       // Deterministic scatter, thickest at the base and kept off the label
-      const h = (n) => { const s = Math.sin(i * 127.1 + n * 311.7) * 43758.5; return s - Math.floor(s) }
-      const y = pts[0].y + 0.05 + h(1) ** 2 * 0.8
-      const a = y > lo - 0.05 ? 1.3 + h(2) * (Math.PI * 2 - 2.6) : h(2) * Math.PI * 2
+      const y = pts[0].y + 0.05 + rand(i, 1) ** 2 * 0.8
+      const a = y > lo - 0.05 ? 1.3 + rand(i, 2) * (Math.PI * 2 - 2.6) : rand(i, 2) * Math.PI * 2
       const dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a))
       o.position.copy(dir).multiplyScalar(radiusAt(pts, y) + 0.008).setY(y)
       o.quaternion.setFromUnitVectors(up, dir)
-      o.scale.setScalar(0.016 + h(3) * 0.034)
+      o.scale.setScalar(0.016 + rand(i, 3) * 0.034)
       o.updateMatrix()
       mesh.setMatrixAt(i, o.matrix)
     }

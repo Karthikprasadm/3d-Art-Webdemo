@@ -55,8 +55,6 @@ h2 span + span { transition-delay: .09s; }
 .btn:active { transform: scale(.96); }
 .btn-ink { background: var(--ink); color: var(--chalk); }
 .btn-ink:hover { color: var(--ink); }
-.btn-quiet { background: var(--ink); color: var(--chalk); }
-.btn-quiet:hover { color: var(--ink); }
 
 /* Header */
 .bar {
